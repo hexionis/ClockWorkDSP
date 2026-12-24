@@ -1,0 +1,51 @@
+name: Hata bildirimi
+description: Motor, MCP sunucusu veya belgelerdeki bir hata
+title: "[Hata]: "
+labels: [bug]
+body:
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: Ne oldu?
+      description: Beklediğiniz ve gerçekleşen davranış. Varsa hata kodu ve iletisi.
+    validations:
+      required: true
+  - type: textarea
+    id: code
+    attributes:
+      label: Sesi üreten kod
+      description: Hatayı gösteren en kısa JavaScript kodu ve kullanılan tohum.
+      render: js
+  - type: textarea
+    id: steps
+    attributes:
+      label: Yeniden üretme adımları
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Sürüm veya commit
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: İşletim sistemi
+      options:
+        - Linux
+        - Windows
+        - macOS
+    validations:
+      required: true
+  - type: input
+    id: client
+    attributes:
+      label: Kullanım yolu
+      description: Komut satırı veya MCP istemcisinin adı ve sürümü.
+  - type: textarea
+    id: logs
+    attributes:
+      label: Loglar
+      description: stderr çıktısı. Paylaşmadan önce kişisel bilgileri ve anahtarları silin.
+      render: text

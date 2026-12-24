@@ -1,0 +1,6 @@
+# Do not add target-cpu=native here: the binary may not run on other machines
+# and bit-exact audio output could change.
+
+[alias]
+lint = "clippy --workspace --all-targets -- -D warnings"
+t = "test --workspace"

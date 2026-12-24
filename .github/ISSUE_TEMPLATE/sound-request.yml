@@ -1,0 +1,34 @@
+name: Ses isteği
+description: Motorun üretemediği veya iyi üretemediği bir ses
+title: "[Ses]: "
+labels: [enhancement]
+body:
+  - type: textarea
+    id: sound
+    attributes:
+      label: Hangi ses?
+      description: Sesi kelimelerle anlatın. Kaynağı, ortamı ve nasıl geliştiği.
+      placeholder: Taş zemine düşen küçük bir cam bardak, yakın mikrofon, kısa yankı.
+    validations:
+      required: true
+  - type: input
+    id: use
+    attributes:
+      label: Nerede kullanılacak?
+      placeholder: Oyun, video, uygulama bildirimi
+  - type: textarea
+    id: targets
+    attributes:
+      label: Ölçülebilir hedefler
+      description: Biliyorsanız süre, perde, atak, parlaklık gibi değerler.
+  - type: textarea
+    id: reference
+    attributes:
+      label: Örnek
+      description: Benzer bir sesin bağlantısı. Yalnızca paylaşma hakkınız olan sesleri ekleyin.
+  - type: textarea
+    id: attempt
+    attributes:
+      label: Şimdiye kadarki deneme
+      description: Varsa JavaScript kodu ve sonucun neden yetmediği.
+      render: js

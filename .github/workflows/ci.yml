@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Check (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      # Every Rust step is skipped until Phase 1 adds the Cargo workspace.
+      - name: Note missing workspace
+        if: hashFiles('Cargo.toml') == ''
+        run: echo "No Cargo.toml yet, skipping Rust checks."
+
+      - name: Install Rust components
+        if: hashFiles('Cargo.toml') != ''
+        run: rustup component add rustfmt clippy
+
+      - name: Format
+        if: hashFiles('Cargo.toml') != ''
+        run: cargo fmt --all --check
+
+      - name: Clippy
+        if: hashFiles('Cargo.toml') != ''
+        run: cargo lint
+
+      - name: Test
+        if: hashFiles('Cargo.toml') != ''
+        run: cargo t

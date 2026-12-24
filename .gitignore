@@ -1,0 +1,39 @@
+# Rust (Cargo.lock is committed on purpose: this is an application)
+target/
+
+# Generated audio
+/clockworkdsp-output/
+*.wav
+*.flac
+*.mp3
+*.ogg
+
+# Model files (never committed, see ARCHITECTURE.md)
+*.safetensors
+*.gguf
+*.onnx
+*.pt
+*.pth
+*.ckpt
+
+# Caches
+.cache/
+__pycache__/
+
+# Secrets
+.env
+.env.*
+
+# Claude Code local settings
+.claude/settings.local.json
+
+# Operating system
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editors
+.idea/
+.vscode/
+*.swp
+*~
