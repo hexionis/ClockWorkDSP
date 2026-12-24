@@ -2,7 +2,7 @@
 
 ClockWorkDSP, yapay zekânın kısa JavaScript kodları yazarak ses üretebildiği, Rust ile yazılan bir ses motorudur. Yapay zekâlar motoru MCP üzerinden kullanır; sonucu ölçümlerle görür ve kodu düzeltir.
 
-**Şu anki faz:** Faz 0 bitti, Faz 1 onay bekliyor. Repoda henüz Rust kodu yok.
+**Şu anki faz:** Faz 1 uygulandı, kapanış kontrolü (CI ve dinleme) bekliyor.
 
 - [PLAN.md](PLAN.md): fazlar, kabul ölçütleri, açık kararlar
 - [ARCHITECTURE.md](ARCHITECTURE.md): bileşenler, ses dili, MCP araçları, sınırlar, ADR'ler
@@ -10,15 +10,14 @@ ClockWorkDSP, yapay zekânın kısa JavaScript kodları yazarak ses üretebildi�
 
 ## Komutlar
 
-Bu komutlar Faz 1'de Cargo workspace oluşturulana kadar çalışmaz.
-
 | İş | Komut |
 | --- | --- |
 | Derleme | `cargo build --workspace` |
-| Tek crate testi | `cargo test -p <crate>` |
+| Tek crate testi | `cargo test -p clockworkdsp-engine` (`-analysis`, `-script`, `-mcp`; program: `clockworkdsp`) |
 | Bütün testler | `cargo t` |
 | Lint (uyarılar hatadır) | `cargo lint` |
 | Biçimlendirme | `cargo fmt --all` |
+| Ses üretme | `cargo run --release -- render sounds/laser.js` |
 
 `cargo t` ve `cargo lint`, `.cargo/config.toml` içinde tanımlıdır.
 

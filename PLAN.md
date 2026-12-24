@@ -4,8 +4,9 @@ Tasarımın ayrıntıları [ARCHITECTURE.md](ARCHITECTURE.md), çalışma kurall
 
 ## Şu an neredeyiz
 
-- **Faz 0 tamamlandı:** Belgeler, Claude Code ayarları ve CI iskeleti hazır. Rust kodu yok.
-- **Sırada Faz 1 var.** Başlamak için kullanıcının onayı gerekir.
+- **Faz 0 tamamlandı.**
+- **Faz 1 uygulandı, henüz kapanmadı.** Bağımsız inceleme yapıldı, bulguları düzeltildi. Kalan: macOS CI sonucu ve lazer sesinin dinlenmesi.
+- Faz 2'ye geçmek için kullanıcının onayı gerekir.
 
 ## Bu plan nasıl okunur?
 
@@ -41,27 +42,27 @@ Tasarımın ayrıntıları [ARCHITECTURE.md](ARCHITECTURE.md), çalışma kurall
 
 **Çıktılar**
 
-- [ ] Cargo workspace (edition 2024) ve sabit sürümlü `rust-toolchain.toml`. `Cargo.lock` repoda.
-- [ ] `engine`, `analysis`, `script`, `mcp` ve `app` crate'leri; bağımlılık yönü ARCHITECTURE.md Bölüm 3'teki gibi. `models` Faz 3'te oluşturulur.
-- [ ] Bloklar: osilatör, gürültü, zarf, filtre, kazanç, karıştırma, basit yankı (ARCHITECTURE.md Bölüm 5.3).
-- [ ] Bölüm 8'deki bütün sınırlarla çalışan JS ortamı ve satır numaralı hatalar.
-- [ ] 48 kHz WAV çıktısı, Bölüm 7'deki ölçümler ve spektrogram.
-- [ ] Beş MCP aracı: `list_blocks`, `render_sound`, `analyze_sound`, `compare_sounds`, `export_sound`.
-- [ ] `clockworkdsp` programının `render`, `analyze` ve `mcp` alt komutları.
-- [ ] `sounds/` içinde en az bir lazer sesi.
-- [ ] Ses dilinin genel kuralları ve blok tablosu kesinleşti, "Faz 1'de kesinleşecek" işareti kaldırıldı.
-- [ ] `.github/dependabot.yml` dosyasına `cargo` eklendi.
-- [ ] CLAUDE.md içindeki "Faz 1'e kadar çalışmaz" notu kaldırıldı.
+- [x] Cargo workspace (edition 2024) ve sabit sürümlü `rust-toolchain.toml`. `Cargo.lock` repoda.
+- [x] `engine`, `analysis`, `script`, `mcp` ve `app` crate'leri; bağımlılık yönü ARCHITECTURE.md Bölüm 3'teki gibi. `models` Faz 3'te oluşturulur.
+- [x] Bloklar: osilatör, gürültü, zarf, filtre, kazanç, karıştırma, basit yankı (ARCHITECTURE.md Bölüm 5.3).
+- [x] Bölüm 8'deki bütün sınırlarla çalışan JS ortamı ve satır numaralı hatalar.
+- [x] 48 kHz WAV çıktısı, Bölüm 7'deki ölçümler ve spektrogram.
+- [x] Beş MCP aracı: `list_blocks`, `render_sound`, `analyze_sound`, `compare_sounds`, `export_sound`.
+- [x] `clockworkdsp` programının `render`, `analyze` ve `mcp` alt komutları.
+- [x] `sounds/` içinde en az bir lazer sesi.
+- [x] Ses dilinin genel kuralları ve blok tablosu kesinleşti, "Faz 1'de kesinleşecek" işareti kaldırıldı.
+- [x] `.github/dependabot.yml` dosyasına `cargo` eklendi.
+- [x] CLAUDE.md içindeki "Faz 1'e kadar çalışmaz" notu kaldırıldı.
 
 **Kabul ölçütleri**
 
-- [ ] `cargo fmt --all --check`, `cargo lint` ve `cargo t` hatasız biter; CI üç işletim sisteminde yeşildir.
-- [ ] Claude Code, MCP üzerinden bir lazer sesi üretir, ölçümü okur, kodu değiştirir ve ölçülen değişikliği `compare_sounds` ile doğrular. Sunucu şöyle eklenebilir: `claude mcp add clockworkdsp -- <mutlak yol>/target/release/clockworkdsp mcp --output-dir <mutlak yol>/clockworkdsp-output`
-- [ ] Sonsuz döngülü JS ve ARCHITECTURE.md Bölüm 8'deki süre tablosunun bütün betikleri en geç 3 saniyede `script_timeout` ile, belleği dolduran JS `script_memory` ile durur. Sonrasında aynı sunucu normal bir render yapar.
-- [ ] Aynı kod ve tohumla iki render'ın WAV dosyaları bayt bayt aynıdır. Farklı tohum, gürültü içeren seste farklı dosya verir.
-- [ ] Yol kaçışı denemeleri (`..`, mutlak yol, sembolik bağ) `path_not_allowed` döndürür ve dışarıya dosya yazılmaz.
-- [ ] stdio oturumunda stdout yalnızca geçerli protokol iletileri içerir.
-- [ ] Aşağıdaki hız betiği sıradan bir dizüstünde release derlemesiyle 1 saniyeden kısa sürede render edilir.
+- [ ] `cargo fmt --all --check`, `cargo lint` ve `cargo t` hatasız biter; CI üç işletim sisteminde yeşildir. (CI'da Ubuntu ve Windows geçti, macOS bekleniyor.)
+- [x] Claude Code, MCP üzerinden bir lazer sesi üretir, ölçümü okur, kodu değiştirir ve ölçülen değişikliği `compare_sounds` ile doğrular. Sunucu şöyle eklenebilir: `claude mcp add clockworkdsp -- <mutlak yol>/target/release/clockworkdsp mcp --output-dir <mutlak yol>/clockworkdsp-output`
+- [x] Sonsuz döngülü JS ve ARCHITECTURE.md Bölüm 8'deki süre tablosunun bütün betikleri en geç 3 saniyede `script_timeout` ile, belleği dolduran JS `script_memory` ile durur. Sonrasında aynı sunucu normal bir render yapar.
+- [x] Aynı kod ve tohumla iki render'ın WAV dosyaları bayt bayt aynıdır. Farklı tohum, gürültü içeren seste farklı dosya verir.
+- [x] Yol kaçışı denemeleri (`..`, mutlak yol, sembolik bağ) `path_not_allowed` döndürür ve dışarıya dosya yazılmaz.
+- [x] stdio oturumunda stdout yalnızca geçerli protokol iletileri içerir.
+- [x] Aşağıdaki hız betiği sıradan bir dizüstünde release derlemesiyle 1 saniyeden kısa sürede render edilir. (Ölçülen: 0,17 saniye.)
 - [ ] **[İnsan]** Lazer sesi dinlenir; tıklama, çatlama veya beklenmedik yükseklik olmadığı onaylanır.
 
 Hız betiği (5 saniyelik basit ses):
@@ -217,9 +218,8 @@ export default scene([
 | Karar | En geç | Şimdilik geçerli olan |
 | --- | --- | --- |
 | Projenin lisansı | Faz 7, dışarıdan katkı kabul edilmeden önce | Lisans yok. Repo herkese açık olsa da kimseye kullanım izni verilmiş sayılmaz |
-| Betik ve render ayrı bir işçi süreçte mi çalışacak? | Faz 1 başı | Öneri evet (ARCHITECTURE.md Bölüm 8). Faz 1 onayında itiraz gelmezse uygulanır ve ADR-009 olarak yazılır |
 | `reverb()` hangi fazda yapılacak? Hedef taslakta var, fazlarda yok | Faz 2 başı | Faz 1'deki "basit yankı", geri beslemeli gecikme (`echo`) olarak yorumlandı |
-| Render süresi (60 saniye) ve belleği (512 MB) sınırları uygun mu? | Faz 1 ilk ölçümü | Bu değerler, ayarlanabilir |
+| Render süresi (60 saniye) ve belleği (512 MB) sınırları uygun mu? | Faz 2 sonu | Bu değerler, ayarlanabilir. İlk ölçüm: 118 saniyelik, 100 sesli sahne 4,6 saniye |
 | Stereo yol ve `pan` | Faz 3 başı | Mono. Stable Audio 3 stereo ürettiği için o fazda gerekir |
 | Hata ve özet metinlerinin dili | Faz 7 | Türkçe metin, İngilizce sabit hata kodu |
 | Model önbelleğinin yeri ve boyutu | Faz 3 | Yok |

@@ -1,0 +1,15 @@
+[package]
+name = "clockworkdsp"
+description = "Sound engine that AI agents drive by writing code"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+clap.workspace = true
+clockworkdsp-mcp.workspace = true
+serde_json.workspace = true
+
+[lints]
+workspace = true

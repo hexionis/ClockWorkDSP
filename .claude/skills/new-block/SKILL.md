@@ -5,8 +5,6 @@ description: Yeni bir DSP bloğu eklerken veya var olan bir bloğun parametreler
 
 # Yeni DSP bloğu
 
-Bu skill Faz 1'de `engine`, `script` ve `mcp` crate'leri oluştuktan sonra kullanılabilir.
-
 Bir blok aşağıdakilerin hepsi doğru olduğunda bitmiştir. Uygulama yolu ve sırası serbesttir.
 
 **Parametreler**

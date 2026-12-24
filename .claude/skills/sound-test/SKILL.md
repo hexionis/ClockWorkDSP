@@ -5,7 +5,7 @@ description: Bir sesi ölçümlerle hedefe yaklaştırırken kullan. Ses kalites
 
 # Ses iyileştirme döngüsü
 
-Bu skill Faz 1'de render ve ölçüm çalışır hâle geldikten sonra kullanılabilir. Ölçüm için `render_sound`, `compare_sounds`, `export_sound` araçları veya `clockworkdsp render` kullanılır.
+Ölçüm için `render_sound`, `compare_sounds`, `export_sound` araçları veya `clockworkdsp render` kullanılır.
 
 1. **Hedefi sayılarla yaz.** İstenen sesi ölçülebilir özelliklere çevir (ör. atak 5 ms altında, spektral merkez 2–4 kHz, süre 0,3–0,5 saniye). Hedef kullanıcının isteğinden çıkarılamıyorsa seçtiğin değerleri varsayım olarak belirt.
 2. **Mevcut sesi ölç.** Bu değerler karşılaştırmanın başlangıcıdır.
