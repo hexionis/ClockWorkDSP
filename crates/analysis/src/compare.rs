@@ -1,7 +1,7 @@
 use clockworkdsp_engine::AudioBuffer;
 use serde::Serialize;
 
-use crate::spectrum::{FFT_SIZE, MelBank, PowerFft, frame_starts};
+use crate::spectrum::{FFT_SIZE, MelBank, PowerFft, centered_starts};
 use crate::{Analysis, mono_48k, round, summary};
 
 const BANDS: usize = 64;
@@ -94,10 +94,10 @@ fn spectral_distance(a: &AudioBuffer, b: &AudioBuffer) -> f64 {
     let mut power = vec![0.0; fft.bins()];
     let mut sum = 0.0;
     let mut frames = 0.0;
-    for start in frame_starts(a.len().max(b.len())) {
-        fft.power(&a, start as isize, &mut power);
+    for start in centered_starts(a.len().max(b.len())) {
+        fft.power(&a, start, &mut power);
         let levels: Vec<f64> = bank.levels(&power, FLOOR_DB).collect();
-        fft.power(&b, start as isize, &mut power);
+        fft.power(&b, start, &mut power);
         sum += bank
             .levels(&power, FLOOR_DB)
             .zip(&levels)

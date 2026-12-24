@@ -5,7 +5,7 @@ Tasarımın ayrıntıları [ARCHITECTURE.md](ARCHITECTURE.md), çalışma kurall
 ## Şu an neredeyiz
 
 - **Faz 0 tamamlandı.**
-- **Faz 1 uygulandı, henüz kapanmadı.** Kalan: macOS CI sonucu, bağımsız inceleme ve lazer sesinin dinlenmesi.
+- **Faz 1 uygulandı, henüz kapanmadı.** Bağımsız inceleme yapıldı, bulguları düzeltildi. Kalan: macOS CI sonucu ve lazer sesinin dinlenmesi.
 - Faz 2'ye geçmek için kullanıcının onayı gerekir.
 
 ## Bu plan nasıl okunur?

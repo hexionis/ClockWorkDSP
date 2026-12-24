@@ -140,7 +140,26 @@ fn echo_repeats_at_the_right_time_and_level() {
     assert!((peak(0.2) / peak(0.1) - 0.5).abs() < 0.01);
     assert_eq!(peak(0.05), 0.0);
     // 0.5^10 is the first repeat below -60 dB.
-    assert_eq!(s.len() as u64, seconds_to_frames(0.01 + 0.1 * 11.0));
+    // The final 50 ms are only a fade.
+    assert_eq!(s.len() as u64, seconds_to_frames(0.01 + 0.1 * 11.0 + 0.05));
+}
+
+#[test]
+fn a_single_echo_keeps_its_level() {
+    let mut graph = osc(Shape::Square, 1000.0, 0.01);
+    graph.add_processor(
+        Processor::Echo {
+            time: 0.2,
+            feedback: 0.0,
+            mix: 0.5,
+        },
+        0,
+    );
+    let s = samples(&graph);
+    let (dry, wet) = (&s[..480], &s[9600..10_080]);
+    for (a, b) in dry.iter().zip(wet) {
+        assert!((a - b).abs() < 1e-4, "{a} {b}");
+    }
 }
 
 #[test]

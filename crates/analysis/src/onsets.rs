@@ -44,6 +44,9 @@ pub(crate) fn detect(mono: &[f32]) -> Vec<f64> {
         if !is_peak || *value < median + THRESHOLD_DB {
             continue;
         }
+        if is_ending(&env, position(i)) {
+            continue;
+        }
         let sample = refine(&env, position(i));
         let far = onsets
             .last()
@@ -56,6 +59,20 @@ pub(crate) fn detect(mono: &[f32]) -> Vec<f64> {
         .into_iter()
         .map(|s| s as f64 / f64::from(SAMPLE_RATE))
         .collect()
+}
+
+/// Cutting a sound off also spreads its spectrum and looks like a rise. Then
+/// the newest part of the frame is much quieter than the oldest.
+fn is_ending(env: &[f64], start: isize) -> bool {
+    let level = |from: usize, len: usize| {
+        let sum: f64 = (from..from + len)
+            .filter_map(|i| usize::try_from(start + i as isize).ok())
+            .filter_map(|i| env.get(i))
+            .map(|v| v * v)
+            .sum();
+        (sum / len as f64).sqrt()
+    };
+    level(SIZE - HOP, HOP) < 0.5 * level(0, SIZE / 2)
 }
 
 /// Moves an onset from its analysis frame to the steepest rise inside it.

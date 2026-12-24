@@ -190,7 +190,7 @@ Anlam kuralları:
 - **Gürültü seviyesi:** Üç renk de uzun vadede 0,25 RMS (yaklaşık −12 dBFS) verir. `brown`, DC birikmesin diye 20 Hz altında zayıflatılır.
 - **Gürültü tohumu:** Sıra, `noise()` çağrılarının JS'teki oluşturulma sırasıdır. Aynı sinyalin kopyaları aynı diziyi üretir; `layer(n, n)` bu yüzden 6 dB yükselir. Araya yeni bir `noise` eklemek sonrakilerin dizisini değiştirir. Karşılaştırma yapılırken `noise.seed` ile sabitlenmelidir.
 - **Filtre:** İkinci dereceden (12 dB/oktav), modülasyona dayanıklı bir yapı. `bandpass` tepe kazancı 1'dir.
-- **Yankı:** `çıktı = girdi × (1 − mix) + yankı × mix`.
+- **Yankı:** `çıktı = girdi × (1 − mix) + yankı × mix`. Kuyruk, tekrarlar 60 dB düşene kadar sürer; sonuna yalnızca söndürme için 50 ms eklenir.
 - **Toplama:** `layer` ve `scene` düz toplar, seviyeyi kendiliğinden düşürmez.
 
 Örnek bir lazer sesi ([sounds/laser.js](sounds/laser.js) dosyasının sadeleştirilmiş hâli):
@@ -234,7 +234,7 @@ Sunucu stdio üzerinden çalışır. Araç, alan ve blok adları İngilizce; kul
 - **Ses ekleme:** `include_audio` en fazla 20 saniyelik sesler için çalışır. Daha uzun seslerde render başarılı olur, ses eklenmez ve bir uyarı döner.
 - **`export_sound`:** `name`, `/` ile ayrılmış `[A-Za-z0-9_-]{1,64}` parçalarından oluşur (ör. `laser/v2`) ve uzantı içermez. Windows'ta ayrılmış adlar (`CON`, `NUL` gibi) bütün platformlarda reddedilir. `laser/v2.wav` ile `laser/v2.js` yazılır. JS dosyasının **son** satırına tohum ve motor sürümü yorum olarak eklenir, böylece hata satırları kaymaz. Tohum yalnızca bilgidir; dosya yeniden render edilirken `seed` ayrıca verilmelidir. Dosya varsa ve `overwrite` verilmemişse `file_exists` döner.
 
-- **Okunan WAV:** 16, 24, 32 bit PCM ve 32 bit float; 1 veya 2 kanal; 8 – 192 kHz; en fazla 120 saniye ve 200 MB. Tepe ve LUFS dosyanın kendi hızında, diğer ölçümler 48 kHz'e çevrildikten sonra hesaplanır; böylece pencere süreleri bütün dosyalarda aynı kalır. Stereo dosyada tepe ve LUFS kanallardan, diğer ölçümler kanalların ortalamasından hesaplanır. Ad iki okuma klasöründe de varsa çıktı klasöründeki kullanılır.
+- **Okunan WAV:** 16, 24, 32 bit PCM ve 32 bit float; 1 veya 2 kanal; 8 – 192 kHz; en fazla 120 saniye ve 200 MB. Tepe, LUFS, kırpılma ve DC kayması dosyanın kendi hızında, diğer ölçümler 48 kHz'e çevrildikten sonra hesaplanır; böylece pencere süreleri bütün dosyalarda aynı kalır. Stereo dosyada bu dördü kanallardan, diğer ölçümler kanalların ortalamasından hesaplanır. Ad iki okuma klasöründe de varsa çıktı klasöründeki kullanılır.
 - **Spektral uzaklık:** 64 bantlı (20 Hz – 20 kHz) mel spektrogramların dB farkının ortalama mutlak değeri. −80 dB altı −80 sayılır, kısa ses sessizlikle uzatılır, sesler baştan hizalanır.
 
 Protokol karşılıkları:
@@ -274,17 +274,17 @@ Protokol karşılıkları:
     "f0_hz": 687.0,
     "f0_track": [[0.021, 2194.6], [0.107, 1180.9], [0.203, 542.7], [0.331, 209.5]],
     "partials": [
-      { "freq_hz": 1827.1, "level_db": 0.0 },
-      { "freq_hz": 3773.4, "level_db": -7.3 }
+      { "freq_hz": 2242.8, "level_db": 0.0 },
+      { "freq_hz": 2112.5, "level_db": -0.5 }
     ],
-    "spectral_centroid_hz": 1972.8,
-    "spectral_flatness": 0.0129,
+    "spectral_centroid_hz": 2067.5,
+    "spectral_flatness": 0.0139,
     "onsets_s": [0.0],
     "silence_ratio": 0.028,
     "clipped_samples": 0,
     "non_finite_samples": 0,
     "dc_offset": 0.0,
-    "summary": "Ses 0,35 saniye sürüyor, tek vuruştan oluşuyor ve tepe seviyesi -3,4 dBFS. Atak çok hızlı (4,0 ms), sönüm 342 ms. Ölçülen perde 2195 Hz ile 210 Hz arasında iniyor. Tını orta parlaklıkta, spektral merkez 1973 Hz."
+    "summary": "Ses 0,35 saniye sürüyor, tek vuruştan oluşuyor ve tepe seviyesi -3,4 dBFS. Atak çok hızlı (4,0 ms), sönüm 342 ms. Ölçülen perde 2195 Hz ile 210 Hz arasında iniyor. Tını orta parlaklıkta, spektral merkez 2068 Hz."
   }
 }
 ```
@@ -306,16 +306,16 @@ Geri bildirim önce sayısaldır, spektrogram ektir (ADR-008). Hesaplanamayan ö
 | `partials` | Ortalama güç spektrumundaki en güçlü en fazla 10 yerel tepe. Seviye en güçlüye görelidir, −60 dB altı yazılmaz |
 | `spectral_centroid_hz` | Ortalama güç spektrumunun ağırlık merkezi |
 | `spectral_flatness` | Ortalama güç spektrumunun 20 Hz – 20 kHz arasında geometrik / aritmetik ortalama oranı. 0 tonal, 1 gürültü. Spektrum önce kareler üzerinden ortalanır; tek karede beyaz gürültü bile yaklaşık 0,56 verir |
-| `onsets_s` | Vuruş zamanları. Logaritmik spektral akının, 100 ms'lik yerel medyanı en az 3 dB aşan tepeleri; en az 50 ms arayla. Ses −60 dBFS üstünde başlıyorsa ilk vuruş 0'dır. |
+| `onsets_s` | Vuruş zamanları. Logaritmik spektral akının, 100 ms'lik yerel medyanı en az 3 dB aşan tepeleri; en az 50 ms arayla. Karenin sonu başından 6 dB'den fazla sessizse tepe bir bitiştir ve sayılmaz. Ses −60 dBFS üstünde başlıyorsa ilk vuruş 0'dır. |
 | `silence_ratio` | RMS değeri −60 dBFS altındaki 10 ms'lik karelerin oranı |
 | `clipped_samples` | Mutlak değeri 0,999 ve üstünde, en az üç ardışık örnekten oluşan kümelerdeki örnek sayısı |
 | `non_finite_samples` | Analize verilen sesteki NaN/Inf sayısı. Ölçümden önce 0 sayılır |
-| `dc_offset` | Örneklerin ortalaması |
+| `dc_offset` | Örneklerin ortalaması. Stereo dosyada mutlak değeri büyük olan kanalınki |
 | `summary` | En fazla beş cümlelik Türkçe düz yazı |
 
 `render` altındaki değerler çıkış aşamasından **önceki** durumu, `analysis` altındakiler kullanıcının duyacağı sesi anlatır. Kırpılmaya aday bir ses `analysis` içinde temiz görünür ama `pre_limit_peak_dbfs` değerinden anlaşılır.
 
-**Ayarlar:** Hann pencereli 2048 örneklik STFT, 512 örnek adım. Daha kısa sesler sıfırla tamamlanır. Ortalama güç spektrumu bu karelerin ortalamasıdır. Spektrogram 1024×512 PNG, logaritmik 20 Hz – 20 kHz ekseni, 0 ile −90 dB arası renk ölçeği, eksen etiketleri.
+**Ayarlar:** Hann pencereli 2048 örneklik STFT, 512 örnek adım. Sesin dışında kalan örnekler sıfır sayılır. Ortalama spektrumda ve karşılaştırmada karelerin ortası ilk örnekten son örneğe ilerler; böylece ilk milisaniyelerdeki atak da sayılır. Ortalama güç spektrumu bu karelerin ortalamasıdır. Spektrogram 1024×512 PNG, logaritmik 20 Hz – 20 kHz ekseni, 0 ile −90 dB arası renk ölçeği, eksen etiketleri.
 
 **Doğruluk:** Bilinen sentetik sinyallerle denenir. 440 Hz sinüste `f0_hz` hatası en fazla 1 Hz, bilinen seviyeli sinüste `peak_dbfs` hatası en fazla 0,1 dB, 1 saniyelik beyaz gürültüde `f0_hz` `null` ve `spectral_flatness` 0,9'un üstünde, 5 ms'lik doğrusal atakta `attack_ms` 3 – 5 arasında olmalıdır.
 
@@ -443,7 +443,7 @@ Araç hatası biçimi:
 }
 ```
 
-`code` sabittir ve İngilizcedir; istemciler metne değil koda bakar. `line` ve `hint` isteğe bağlıdır.
+`code` sabittir ve İngilizcedir; istemciler metne değil koda bakar. `line` ve `hint` isteğe bağlıdır. Eksik, bilinmeyen veya yanlış türde araç argümanlarını MCP kitaplığı araç çalışmadan reddeder; bu iletiler İngilizcedir ve kod taşımaz, ama sorunun ne olduğunu söyler.
 
 | Kod | Durum |
 | --- | --- |
@@ -498,7 +498,7 @@ rquickjs bir C kütüphanesi derler, bu yüzden C derleyicisi gerekir. Belgesi `
 | Tekrarlanabilirlik | Aynı platformda iki render'ın bayt bayt eşitliği |
 | Platformlar arası | Aynı sesin ölçümleri tolerans içinde |
 | Gerçek zaman | `process()` içinde bellek ayrılmadığı, sayaçlı bir test ayırıcısıyla |
-| Aliasing | 2093 Hz testere dişinde harmonik dışındaki en güçlü bileşen, temelden en az 50 dB aşağıda. Ölçülen: 2093 Hz'de −75,5 dB; 440 – 7001 Hz arasında bütün şekillerde en kötü −56,3 dB |
+| Aliasing | 2093 Hz testere dişinde harmonik dışındaki en güçlü bileşen, temelden en az 50 dB aşağıda. Ölçülen: 2093 Hz'de −75,5 dB; 440 – 7001 Hz arasında bütün şekillerde en kötü −56,3 dB. Üçgen dalga daha yukarıda hedefin altında kalır: 12.346 Hz'de −47 dB, 19.999 Hz'de −38 dB |
 | Güvenlik | Bölüm 8'deki süre betikleri, bellek ve yığın doldurma, 10.000 halkalı zincir, çoğaltma bombası, yol kaçışları, bozuk WAV |
 | Protokol | Gerçek stdio oturumu; stdout'ta protokol dışı bayt olmadığı |
 | Uçtan uca | `sounds/` içindeki her betiğin hatasız render edilmesi |

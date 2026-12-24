@@ -242,3 +242,27 @@ fn hostile_scripts_do_not_panic() {
         assert!(build(code).is_err(), "{code}");
     }
 }
+
+#[test]
+fn every_way_to_fill_the_memory_is_reported_as_such() {
+    for code in [
+        "const a = []; let i = 0; for (;;) a.push('k' + i++)",
+        "const m = new Map(); let i = 0; for (;;) m.set(i++, { a: i })",
+        "let o = {}; for (;;) o = { o }",
+        "const f = []; for (;;) f.push(() => f)",
+        "(() => { const a = []; for (;;) a.push({}) })()",
+    ] {
+        let error = build(code).unwrap_err();
+        assert_eq!(error.code, ErrorCode::ScriptMemory, "{code}: {error}");
+    }
+}
+
+#[test]
+fn a_forged_start_time_is_rejected() {
+    let error = build(
+        "const s = osc(); const Item = at(0, s).constructor
+export default scene([at(0, s), new Item(1e300, 0)])",
+    )
+    .unwrap_err();
+    assert_eq!(error.code, ErrorCode::DurationLimit, "{error}");
+}

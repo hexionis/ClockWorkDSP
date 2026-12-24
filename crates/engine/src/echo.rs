@@ -1,3 +1,4 @@
+use crate::renderer::TAIL_FADE_SECONDS;
 use crate::seconds_to_frames;
 
 /// Feedback delay: `out = in * (1 - mix) + delayed * mix`.
@@ -37,7 +38,8 @@ impl Echo {
         }
     }
 
-    /// Seconds until the repeats have dropped by 60 dB.
+    /// Seconds until the repeats have dropped by 60 dB, plus room for the fade
+    /// at the end, which must not touch the last repeat.
     pub fn tail_seconds(time: f64, feedback: f32, mix: f32) -> f64 {
         if mix <= 0.0 {
             return 0.0;
@@ -47,6 +49,6 @@ impl Echo {
         } else {
             0.0
         };
-        time * (1.0 + repeats)
+        time * (1.0 + repeats) + TAIL_FADE_SECONDS
     }
 }

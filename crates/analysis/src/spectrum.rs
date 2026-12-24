@@ -66,6 +66,13 @@ pub(crate) fn frame_starts(len: usize) -> impl Iterator<Item = usize> {
     (0..count).map(|i| i * HOP)
 }
 
+/// Start positions of frames whose centers run from the first sample to the
+/// last. The window is zero at its edges, so frames that start with the signal
+/// would hide its attack.
+pub(crate) fn centered_starts(len: usize) -> impl Iterator<Item = isize> {
+    (0..=len.div_ceil(HOP)).map(|i| (i * HOP) as isize - (FFT_SIZE / 2) as isize)
+}
+
 /// Triangular filters, evenly spaced on the mel scale.
 pub(crate) struct MelBank {
     bands: Vec<Vec<(usize, f64)>>,
@@ -123,8 +130,8 @@ impl MeanSpectrum {
         let mut frame = vec![0.0; fft.bins()];
         let mut power = vec![0.0; fft.bins()];
         let mut count = 0.0;
-        for start in frame_starts(mono.len()) {
-            fft.power(mono, start as isize, &mut frame);
+        for start in centered_starts(mono.len()) {
+            fft.power(mono, start, &mut frame);
             power.iter_mut().zip(&frame).for_each(|(sum, v)| *sum += v);
             count += 1.0;
         }

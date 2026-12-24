@@ -14,7 +14,7 @@ use crate::seconds_to_frames;
 pub const BLOCK_FRAMES: usize = 128;
 
 const SOURCE_FADE_SECONDS: f64 = 0.002;
-const TAIL_FADE_SECONDS: f64 = 0.05;
+pub(crate) const TAIL_FADE_SECONDS: f64 = 0.05;
 static ZEROS: [f32; BLOCK_FRAMES] = [0.0; BLOCK_FRAMES];
 
 #[derive(Debug, Clone)]

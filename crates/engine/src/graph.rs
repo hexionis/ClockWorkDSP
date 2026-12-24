@@ -76,8 +76,8 @@ impl Length {
         parts
             .into_iter()
             .fold(Self::default(), |acc, (offset, part)| Self {
-                main: acc.main.max(offset + part.main),
-                total: acc.total.max(offset + part.total),
+                main: acc.main.max(offset.saturating_add(part.main)),
+                total: acc.total.max(offset.saturating_add(part.total)),
             })
     }
 }

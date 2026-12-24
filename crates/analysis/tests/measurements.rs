@@ -209,3 +209,57 @@ fn comparison_names_the_change() {
     );
     assert!(result.spectral_distance_db > 1.0);
 }
+
+#[test]
+fn the_end_of_a_tone_is_not_a_hit() {
+    for hz in [100.0, 440.0, 1000.0, 5000.0] {
+        assert_eq!(measure(tone(hz, 0.5, 1.0)).onsets_s, [0.0], "{hz}");
+        let mut samples = tone(hz, 0.5, 0.3);
+        samples.resize(24_000, 0.0);
+        samples.extend(tone(hz, 0.5, 0.3));
+        let onsets = measure(samples).onsets_s;
+        assert_eq!(onsets.len(), 2, "{hz}: {onsets:?}");
+        assert!((onsets[1] - 0.5).abs() < 0.005, "{hz}: {onsets:?}");
+    }
+}
+
+#[test]
+fn a_change_of_pitch_is_a_hit() {
+    let mut samples = tone(440.0, 0.5, 0.5);
+    samples.extend(tone(880.0, 0.5, 0.5));
+    let onsets = measure(samples).onsets_s;
+    assert_eq!(onsets.len(), 2, "{onsets:?}");
+    assert!((onsets[1] - 0.5).abs() < 0.02, "{onsets:?}");
+}
+
+#[test]
+fn comparison_sees_the_first_milliseconds() {
+    let distance = |a: Vec<f32>, b: Vec<f32>| {
+        let (a, b) = (mono(a), mono(b));
+        compare((&a, &analyze(&a)), (&b, &analyze(&b))).spectral_distance_db
+    };
+    let short = distance(tone(1000.0, 0.5, 0.001), tone(8000.0, 0.5, 0.001));
+    assert!(short > 3.0, "{short}");
+    let plain = tone(440.0, 0.1, 0.1);
+    let mut click = plain.clone();
+    for (x, y) in click.iter_mut().zip(tone(6000.0, 0.9, 0.004)) {
+        *x += y;
+    }
+    let attack = distance(plain, click);
+    assert!(attack > 1.0, "{attack}");
+}
+
+#[test]
+fn stereo_defects_are_counted_per_channel() {
+    let left = tone(440.0, 0.5, 0.5);
+    let mut right = tone(440.0, 0.25, 0.5);
+    right[100..105].fill(1.0);
+    let a = analyze(&AudioBuffer {
+        sample_rate: 48_000,
+        channels: vec![left, right],
+    });
+    assert_eq!(a.channels, 2);
+    // Averaging the channels first would hide the clipping.
+    assert_eq!((a.clipped_samples, a.peak_dbfs), (5, Some(0.0)));
+    assert!((a.f0_hz.unwrap() - 440.0).abs() < 1.0);
+}

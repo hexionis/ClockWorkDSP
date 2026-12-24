@@ -154,15 +154,29 @@ fn errors_do_not_stop_the_server() {
         client.error("analyze_sound", json!({ "source": {} }))["code"],
         "invalid_parameter"
     );
-    // Wrong argument types are protocol errors.
-    let wrong = client.request(
-        "tools/call",
-        json!({ "name": "render_sound", "arguments": { "code": 5 } }),
+    // Malformed arguments are refused before the tool runs, with a reason.
+    for (arguments, part) in [
+        (json!({ "code": 5 }), "string"),
+        (json!({}), "code"),
+        (json!({ "code": laser(180), "sede": 3 }), "sede"),
+    ] {
+        let wrong = client.request(
+            "tools/call",
+            json!({ "name": "render_sound", "arguments": arguments }),
+        );
+        assert!(
+            wrong["error"].is_object() || wrong["result"]["isError"] == true,
+            "{wrong}"
+        );
+        assert!(wrong.to_string().contains(part), "{wrong}");
+    }
+    let long = "export default scene([at(0, osc({ duration: 21 }))])";
+    let long = client.call(
+        "render_sound",
+        json!({ "code": long, "include_audio": true, "include_spectrogram": false }),
     );
-    assert!(
-        wrong["error"].is_object() || wrong["result"]["isError"] == true,
-        "{wrong}"
-    );
+    assert_eq!(long["content"].as_array().unwrap().len(), 1);
+    assert!(long.to_string().contains("20 saniyeden uzun"), "{long}");
 
     client.ok("render_sound", render(&laser(180)));
     client.finish();
@@ -233,6 +247,18 @@ fn paths_cannot_leave_the_allowed_folders() {
             );
             assert_eq!(error["code"], "path_not_allowed", "{name}");
         }
+        // A refused overwrite leaves the old files alone, with nothing extra.
+        client.ok("export_sound", json!({ "render_id": id, "name": "half/a" }));
+        fs::remove_file(out.join("half/a.js")).unwrap();
+        symlink(root.join("evil.js"), out.join("half/a.js")).unwrap();
+        let before = fs::read(out.join("half/a.wav")).unwrap();
+        let error = client.error(
+            "export_sound",
+            json!({ "render_id": id, "name": "half/a", "overwrite": true }),
+        );
+        assert_eq!(error["code"], "path_not_allowed");
+        assert_eq!(fs::read(out.join("half/a.wav")).unwrap(), before);
+        assert_eq!(fs::read_dir(out.join("half")).unwrap().count(), 2);
         for path in ["link/secret.wav", "leak.wav"] {
             let error = client.error("analyze_sound", json!({ "source": { "path": path } }));
             assert_eq!(error["code"], "path_not_allowed", "{path}");

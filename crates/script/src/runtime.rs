@@ -322,6 +322,8 @@ fn translate(
             .hint("Ses betiklerinde await gerekmez.");
         }
         CaughtError::Error(e) => (e.to_string(), None),
+        // QuickJS throws null when no memory is left for the error object.
+        CaughtError::Value(v) if v.is_null() => ("out of memory".to_owned(), None),
         CaughtError::Value(v) => (
             v.as_string()
                 .and_then(|s| s.to_string().ok())

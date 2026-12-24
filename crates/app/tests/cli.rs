@@ -112,6 +112,9 @@ fn limits_can_be_changed_by_the_caller() {
     ];
     let output = cli(&args);
     assert_eq!(json(&output.stdout)["code"], "duration_limit");
+    let mut args = args;
+    args[4..].copy_from_slice(&["--max-render-seconds", "0.001"]);
+    assert_eq!(json(&cli(&args).stdout)["code"], "render_timeout");
 }
 
 #[test]

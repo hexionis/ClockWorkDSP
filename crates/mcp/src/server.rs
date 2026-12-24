@@ -33,12 +33,14 @@ export default scene([at(0, laser)])
 Ölçümler sesin nasıl duyulduğunu kanıtlamaz; son kararı dinleyen insan verir.";
 
 #[derive(Debug, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
 struct ListBlocks {
     /// Yalnızca bu bloğu göster (ör. "osc"). Verilmezse hepsi listelenir.
     name: Option<String>,
 }
 
 #[derive(Debug, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
 struct RenderSound {
     /// `export default scene([...])` ile biten JavaScript kodu.
     code: String,
@@ -55,6 +57,7 @@ struct RenderSound {
 
 /// Tam olarak biri verilmeli.
 #[derive(Debug, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
 struct SoundSource {
     /// render_sound tarafından döndürülen kimlik.
     render_id: Option<String>,
@@ -63,6 +66,7 @@ struct SoundSource {
 }
 
 #[derive(Debug, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
 struct AnalyzeSound {
     source: SoundSource,
     /// Spektrogram görselini yanıta ekle.
@@ -71,6 +75,7 @@ struct AnalyzeSound {
 }
 
 #[derive(Debug, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
 struct CompareSounds {
     /// Karşılaştırmanın başlangıcı, genellikle eski ses.
     a: SoundSource,
@@ -79,6 +84,7 @@ struct CompareSounds {
 }
 
 #[derive(Debug, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
 struct ExportSound {
     render_id: String,
     /// Uzantısız ad. Alt klasör olabilir (ör. "laser/v2").
@@ -274,7 +280,7 @@ impl Server {
 
     #[tool(
         description = "Üretilmiş sesi WAV olarak ve onu üreten JavaScript koduyla birlikte çıktı klasörüne yazar.",
-        annotations(read_only_hint = false, destructive_hint = false)
+        annotations(read_only_hint = false, destructive_hint = true)
     )]
     async fn export_sound(&self, Parameters(request): Parameters<ExportSound>) -> CallToolResult {
         self.run(move |shared| shared.export(&request)).await

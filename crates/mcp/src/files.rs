@@ -3,8 +3,12 @@
 use std::fs;
 use std::io::{ErrorKind, Write};
 use std::path::{Component, Path, PathBuf};
+use std::sync::atomic::{AtomicU64, Ordering};
 
 use crate::ToolError;
+
+/// Makes the names of temporary files unique.
+static STAGED: AtomicU64 = AtomicU64::new(0);
 
 /// The only places that tools may write to or read from.
 #[derive(Debug, Clone)]
@@ -91,17 +95,42 @@ impl Folders {
                     return Err(ToolError::new("file_exists", format!("{name} zaten var"))
                         .hint("Başka bir ad verin veya overwrite kullanın."));
                 }
-                Ok(_) => fs::remove_file(path).map_err(|e| io_error(&e))?,
+                Ok(_) => {}
             }
         }
-        for (path, (_, bytes)) in paths.iter().zip(files) {
-            // create_new refuses links that appeared in the meantime.
-            fs::OpenOptions::new()
-                .write(true)
-                .create_new(true)
-                .open(path)
-                .and_then(|mut f| f.write_all(bytes))
-                .map_err(|e| io_error(&e))?;
+        // When overwriting, the old files stay until all new ones are complete.
+        let targets: Vec<PathBuf> = if overwrite {
+            let id = STAGED.fetch_add(1, Ordering::Relaxed);
+            let stage = format!("{}-{id}.tmp", std::process::id());
+            files
+                .iter()
+                .map(|(extension, _)| folder.join(format!("{file}.{extension}.{stage}")))
+                .collect()
+        } else {
+            paths.clone()
+        };
+        let mut created = 0;
+        let result = targets
+            .iter()
+            .zip(files)
+            .try_for_each(|(target, (_, bytes))| {
+                // create_new refuses links that appeared in the meantime.
+                let mut file = fs::OpenOptions::new()
+                    .write(true)
+                    .create_new(true)
+                    .open(target)?;
+                created += 1;
+                file.write_all(bytes)
+            })
+            .and_then(|()| {
+                let mut moves = targets.iter().zip(&paths).filter(|(from, to)| from != to);
+                moves.try_for_each(|(from, to)| fs::rename(from, to))
+            });
+        if let Err(error) = result {
+            for target in &targets[..created] {
+                let _ = fs::remove_file(target);
+            }
+            return Err(io_error(&error));
         }
         Ok(paths)
     }
