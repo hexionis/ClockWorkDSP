@@ -17,7 +17,8 @@ use crate::builder::Builder;
 use crate::error::{ErrorCode, ScriptError};
 use crate::spec::{self, BlockSpec};
 
-const PRELUDE: &str = include_str!("prelude.js");
+/// Parentheses turn the function into an expression whose value we receive.
+const PRELUDE: &str = concat!("(", include_str!("prelude.js"), "\n)");
 const MODULE_NAME: &str = "sound.js";
 
 /// `Eval` and `Promise` are needed to run modules at all. `Date`,

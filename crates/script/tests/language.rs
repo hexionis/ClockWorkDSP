@@ -120,7 +120,7 @@ fn a_scene_has_to_be_exported() {
 
 #[test]
 fn nothing_outside_the_sandbox_is_reachable() {
-    let names = "['require','process','fetch','setTimeout','console','Date','performance','Deno','Bun','std','os','Uint8Array','Proxy','WeakRef','native','XMLHttpRequest']";
+    let names = "['require','process','fetch','setTimeout','console','Date','performance','Deno','Bun','std','os','Uint8Array','Proxy','WeakRef','native','install','XMLHttpRequest']";
     let code = format!(
         "const found = {names}.filter((n) => typeof globalThis[n] !== 'undefined')\nif (found.length) throw new Error(found.join())\nexport default scene([at(0, osc())])"
     );

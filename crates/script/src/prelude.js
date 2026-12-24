@@ -1,6 +1,7 @@
 // Defines the sound language. Runs before the user's module and receives the
 // native functions, which validate everything again on the Rust side.
-(function (native) {
+// runtime.rs evaluates this file as an expression, so no global is added.
+function install(native) {
   "use strict";
   const { entries, getPrototypeOf, freeze, prototype: plain } = Object;
   const { isArray } = Array;
@@ -87,4 +88,4 @@
 
   // Id of an exported scene, or -1.
   return (value) => (value instanceof Scene ? Signal.id(value) : -1);
-})
+}
