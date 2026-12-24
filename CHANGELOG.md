@@ -8,6 +8,11 @@ Kullanılan başlıklar: Eklendi, Değişti, Kullanımdan kalkacak, Kaldırıld�
 
 ### Eklendi
 
+- Faz 1: ses motoru. Aliasing önlenmiş osilatör, üç renk gürültü, zarf, filtre, kazanç, karıştırma ve yankı; aynı tohumla bayt bayt aynı WAV çıktısı.
+- Faz 1: kısıtlı JavaScript ortamı, satır numaralı Türkçe hatalar ve betiği kesin olarak durdurabilen işçi süreç (ADR-009).
+- Faz 1: ölçümler, Türkçe özet, ses karşılaştırması ve spektrogram.
+- Faz 1: beş araçlı MCP sunucusu ve `clockworkdsp` programının `render`, `analyze`, `mcp` komutları.
+- Faz 1: `sounds/laser.js`.
 - Faz 0: proje belgeleri (CLAUDE.md, PLAN.md, ARCHITECTURE.md) ve sekiz mimari karar kaydı.
 - Faz 0: `cargo lint` ve `cargo t` kısa komutları.
 - Faz 0: Claude Code izinleri, Rust biçimlendirme hook'u, kural dosyaları ve `new-block`, `sound-test`, `finish-phase` skill'leri.

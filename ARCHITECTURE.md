@@ -1,12 +1,11 @@
 # ClockWorkDSP mimarisi
 
-> **Durum (Faz 0):** Repoda henüz Rust kodu yok. Bu belgede anlatılan crate'ler, komutlar, MCP araçları, bloklar ve veri biçimleri **planlanan** tasarımdır. Bir bölüm uygulandığında başlığındaki "(planlanan)" ibaresi kaldırılır. Hangi işin hangi fazda yapılacağı [PLAN.md](PLAN.md) içindedir.
+> **Durum (Faz 1 uygulandı):** `engine`, `analysis`, `script`, `mcp` ve `app` crate'leri çalışıyor. "(planlanan)" yazan bölümler ve sonraki fazların blokları henüz yok. Hangi işin hangi fazda yapılacağı [PLAN.md](PLAN.md) içindedir.
 
 Bağlayıcı olan ve olmayan kısımlar:
 
 - **Bağlayıcı:** Değişmez kurallar (Bölüm 9), sınırların varlığı (Bölüm 8), bağımlılık yönü (Bölüm 3) ve ADR'ler (Bölüm 14). Değiştirmek için yeni bir ADR gerekir.
-- **Faz 1 için yeterli başlangıç:** Faz 1 blok tablosu, araç girdi ve çıktıları, ölçüm tanımları, sınırların başlangıç değerleri. Uygulama sırasında gerekçesi yazılarak düzeltilebilir.
-- **Yön gösterici:** Rust kod taslakları ve aday kütüphaneler.
+- **Değişebilir:** Blok tablosu, araç girdi ve çıktıları, ölçüm tanımları, sınırların başlangıç değerleri. Kodla birlikte ve gerekçesi yazılarak güncellenir.
 
 ## 1. Proje nedir?
 
@@ -25,7 +24,7 @@ Projenin farkı, çıktının kapalı bir ses dosyası değil **düzenlenebilir 
 
 **Kapsam dışı (şimdilik):** Web sitesi, VST/AU eklentisi, ses klonlama, kendi modelimizi eğitmek.
 
-## 2. Akış: yaz, üret, ölç, düzelt (planlanan)
+## 2. Akış: yaz, üret, ölç, düzelt
 
 ```mermaid
 sequenceDiagram
@@ -48,7 +47,7 @@ sequenceDiagram
     AI->>MCP: export_sound(render_id, ad)
 ```
 
-## 3. Bileşenler (planlanan)
+## 3. Bileşenler
 
 ```mermaid
 flowchart TD
@@ -69,22 +68,22 @@ flowchart TD
 | `crates/engine/` | Ses grafiği, DSP blokları, çevrimdışı render, `AudioBuffer` türü | Dosya, ağ, JS, model | Faz 1 |
 | `crates/analysis/` | Ölçümler, özet metni, spektrogram PNG baytları. Yalnızca ses verisi alır | Dosya, JS, sesin nasıl üretildiği | Faz 1 |
 | `crates/script/` | rquickjs ortamı, JS API'si, parametre doğrulama, grafiğe çevirme, betik sınırları | Dosya, ağ, model süreçleri | Faz 1 |
-| `crates/models/` | `speak`, `foley`, `sing` için ortak arayüz, ayrı süreçler, önbellek | JS, MCP | Faz 3 |
+| `crates/models/` (planlanan) | `speak`, `foley`, `sing` için ortak arayüz, ayrı süreçler, önbellek | JS, MCP | Faz 3 |
 | `crates/mcp/` | rmcp sunucusu, beş araç, ortak işlem hattı, WAV okuma ve yazma, yol denetimi | Komut satırı argümanları | Faz 1 |
 | `crates/app/` | `clockworkdsp` programı: `render`, `analyze`, `mcp` alt komutları | DSP ve protokol ayrıntıları | Faz 1 |
 | `sounds/` | Test seslerinin JS kodları | | Faz 1 |
-| `tools/faust/` | `.dsp` kaynakları ve Rust'a çevirme betiği | | Faz 4 |
+| `tools/faust/` (planlanan) | `.dsp` kaynakları ve Rust'a çevirme betiği | | Faz 4 |
 
 **Bağımlılık yönü tek taraflıdır:** app → mcp → script / analysis / models → engine. `engine` hiçbirine bağlı değildir. `script`, `analysis` ve `models` birbirini kullanmaz.
 
 Bu yönün iki sonucu vardır:
 
 - **Ortak işlem hattı `mcp` içindedir.** "JS'i çalıştır, modelleri çöz, render et, ölç" adımları `crates/mcp` içinde protokolden bağımsız bir modülde (`pipeline`) durur. MCP araçları da `clockworkdsp render` komutu da bu modülü çağırır; aynı kodun iki yolu farklı ses üretmez.
-- **Model istekleri grafikte açıkta durur.** `script`, `foley()` gibi bir çağrıyı kendi tanımladığı düz bir istek verisi olarak döndürür. `pipeline` bu isteği `models` üzerinden sese çevirir ve grafiğe hazır örnek (`AudioBuffer`) olarak yerleştirir. Böylece `script` ve `engine` modellerden habersiz kalır.
+- **Model istekleri grafikte açıkta durur.** `script`, `foley()` gibi bir çağrıyı kendi tanımladığı düz bir istek verisi olarak döndürür. Faz 3'ten itibaren `pipeline` bu isteği `models` üzerinden sese çevirir ve grafiğe hazır örnek (`AudioBuffer`) olarak yerleştirir. Böylece `script` ve `engine` modellerden habersiz kalır.
 
 `analysis` ve `models`, `engine` crate'inden yalnızca `AudioBuffer` türünü kullanır.
 
-## 4. Veri akışı ve ses biçimi (planlanan)
+## 4. Veri akışı ve ses biçimi
 
 1. `script`, JS modülünü çalıştırır. JS yalnızca bir grafik tarif eder, ses hesaplamaz (ADR-003).
 2. Parametreler türe, sınıra ve birime göre doğrulanır. İlk hatada satır numarasıyla durulur.
@@ -114,28 +113,19 @@ Bu yönün iki sonucu vardır:
 
 Bu yöntem çevrimdışı render içindir; dalga biçimini bozmaz. Gerçek zamanlı çalma (Faz 7) ileri bakışlı bir sınırlayıcı gerektirir.
 
-### engine taslağı (yön gösterici)
+### engine arayüzü
 
-```rust
-/// Planned shape, to be finalized in Phase 1.
-pub struct AudioBuffer {
-    pub sample_rate: u32,
-    pub channels: Vec<Vec<f32>>,
-}
+`Graph`, kaynak, işleyici ve toplama düğümlerini sırayla ekletir; her düğümün girdisi kendisinden önce gelir. Uzunluk ve kuyruk hesabı `Length` türündedir ve betik denetimi de aynı türü kullanır.
 
-pub trait Block: Send {
-    /// May allocate. Called once before processing.
-    fn prepare(&mut self, sample_rate: u32, max_frames: usize);
-    /// Must not allocate, lock, log, do I/O or panic.
-    fn process(&mut self, inputs: &[&[f32]], output: &mut [f32]);
-}
+- `render(&Graph, &RenderOptions)`: Belleği önce hesaplar, sonra ayırır; çevrimdışı render edip çıkış aşamasını uygular.
+- `Renderer::new(&Graph)`: Bütün belleği ayırır.
+- `Renderer::process(&mut self, &mut [f32; 128])`: Bir blok üretir. Bellek ayırmadığı sayaçlı bir ayırıcıyla test edilir.
 
-pub fn render(graph: &Graph, options: &RenderOptions) -> Result<RenderOutput, RenderError>;
-```
+Sinüs dışındaki osilatörler 4 kat hızda, PolyBLEP düzeltmesiyle çalışır ve 241 katsayılı bir filtreyle 48 kHz'e indirilir. Filtrenin gecikmesi önceden telafi edildiği için ses gecikmesiz başlar.
 
-## 5. Ses dili (planlanan)
+## 5. Ses dili
 
-### 5.1 Hedef görünüm (Faz 1'de kesinleşecek)
+### 5.1 Hedef görünüm (planlanan)
 
 ```js
 const glass  = impact({ material: "glass", size: 0.2, force: 0.9 })
@@ -152,9 +142,9 @@ export default scene([
 ]).reverb({ room: "corridor", mix: 0.25 })
 ```
 
-Bu örnek **bütün fazlar bittiğindeki** hedefi gösterir ve Faz 1'de çalışmaz. `impact`, `expr` Faz 2; `foley` Faz 3; `violin` Faz 4; `speak` Faz 5 işidir. `reverb` için faz henüz seçilmedi ([PLAN.md](PLAN.md), açık kararlar). Faz 1'de kesinleşecek olan, dilin genel kurallarıdır.
+Bu örnek **bütün fazlar bittiğindeki** hedefi gösterir ve bugün çalışmaz. Dilin genel kuralları (Bölüm 5.2) ve blok tablosu (Bölüm 5.3) Faz 1'de kesinleşti. `impact`, `expr` Faz 2; `foley` Faz 3; `violin` Faz 4; `speak` Faz 5 işidir. `reverb` için faz henüz seçilmedi ([PLAN.md](PLAN.md), açık kararlar).
 
-### 5.2 Genel kurallar (planlanan)
+### 5.2 Genel kurallar
 
 - Blok adları kısa ve İngilizcedir.
 - Birimler belgede açıktır: süre saniye, frekans Hz, seviye dB veya doğrusal kazanç.
@@ -165,9 +155,9 @@ Bu örnek **bütün fazlar bittiğindeki** hedefi gösterir ve Faz 1'de çalış
 
 **Rastgelelik:** Tohum betiğin değil render isteğinin girdisidir (`seed`, 0 – 2³²−1, varsayılan 0). Üreteç xoshiro256++, tohum türetme SplitMix64'tür; ikisi de sürümler arasında değişmesin diye repo içinde yazılır veya sürümü sabitlenir. `Math.random()` bu tohumla beslenen ayrı bir akışla değiştirilir. Zamana bağlı `Date` ve `performance` ortama hiç eklenmez. Böylece yapay zekânın alışkanlıkla yazdığı kod da tekrarlanabilir kalır.
 
-### 5.3 Faz 1 blokları (planlanan)
+### 5.3 Faz 1 blokları
 
-"Zarf olabilir" yazan parametreler sayı yerine `env(...)` de kabul eder.
+Blokların tek kaynağı `crates/script/src/spec.rs` dosyasıdır; doğrulama ve `list_blocks` aynı tabloyu okur. "Zarf olabilir" yazan parametreler sayı yerine `env(...)` de kabul eder.
 
 | Blok | Parametre | Varsayılan | Sınır | Açıklama |
 | --- | --- | --- | --- | --- |
@@ -203,7 +193,7 @@ Anlam kuralları:
 - **Yankı:** `çıktı = girdi × (1 − mix) + yankı × mix`.
 - **Toplama:** `layer` ve `scene` düz toplar, seviyeyi kendiliğinden düşürmez.
 
-Faz 1 ile yazılabilecek örnek bir lazer sesi:
+Örnek bir lazer sesi ([sounds/laser.js](sounds/laser.js) dosyasının sadeleştirilmiş hâli):
 
 ```js
 const pitch = env([[0, 2400], [0.35, 180]], { curve: "exp" })
@@ -225,7 +215,7 @@ export default scene([at(0, laser)])
 - İfade uzunluğu ve iç içe geçme derinliği sınırlıdır; ayrıştırıcı derin girdide yığını taşırmaz.
 - Rastgelelik, durum ve döngü yoktur.
 
-## 6. MCP araçları (planlanan)
+## 6. MCP araçları
 
 Sunucu stdio üzerinden çalışır. Araç, alan ve blok adları İngilizce; kullanıcıya görünen açıklama, özet ve hata metinleri Türkçedir.
 
@@ -258,15 +248,15 @@ Protokol karşılıkları:
 
 ### Örnek render_sound çıktısı
 
-Sayılar yalnızca biçimi göstermek içindir; gerçek bir ölçüm değildir.
+`sounds/laser.js` çıktısından alınmıştır. `f0_track` ve `partials` kısaltılmıştır.
 
 ```json
 {
-  "render_id": "3f9a1c07b2e4d856",
+  "render_id": "63a56631fd6242a8",
   "seed": 0,
   "engine_version": "0.1.0",
   "render": {
-    "pre_limit_peak_dbfs": -2.4,
+    "pre_limit_peak_dbfs": -3.39,
     "output_gain_db": 0.0,
     "non_finite_samples": 0,
     "warnings": []
@@ -275,31 +265,31 @@ Sayılar yalnızca biçimi göstermek içindir; gerçek bir ölçüm değildir.
     "schema_version": 1,
     "sample_rate_hz": 48000,
     "channels": 1,
-    "duration_s": 0.35,
-    "peak_dbfs": -2.4,
+    "duration_s": 0.3503,
+    "peak_dbfs": -3.39,
     "integrated_lufs": null,
-    "momentary_max_lufs": -13.8,
+    "momentary_max_lufs": -11.7,
     "attack_ms": 4.0,
-    "decay_ms": 341.0,
-    "f0_hz": 655.0,
-    "f0_track": [[0.0, 2400.0], [0.1, 1145.0], [0.2, 547.0], [0.3, 261.0]],
+    "decay_ms": 342.4,
+    "f0_hz": 687.0,
+    "f0_track": [[0.021, 2194.6], [0.107, 1180.9], [0.203, 542.7], [0.331, 209.5]],
     "partials": [
-      { "freq_hz": 655.0, "level_db": 0.0 },
-      { "freq_hz": 1310.0, "level_db": -6.1 }
+      { "freq_hz": 1827.1, "level_db": 0.0 },
+      { "freq_hz": 3773.4, "level_db": -7.3 }
     ],
-    "spectral_centroid_hz": 2105.0,
-    "spectral_flatness": 0.04,
+    "spectral_centroid_hz": 1972.8,
+    "spectral_flatness": 0.0129,
     "onsets_s": [0.0],
-    "silence_ratio": 0.0,
+    "silence_ratio": 0.028,
     "clipped_samples": 0,
     "non_finite_samples": 0,
-    "dc_offset": 0.0003,
-    "summary": "Ses 0,35 saniye sürüyor ve tek vuruştan oluşuyor. Atak çok hızlı (4 ms). Perde 2400 Hz'den yaklaşık 180 Hz'e iniyor. Kırpılma yok."
+    "dc_offset": 0.0,
+    "summary": "Ses 0,35 saniye sürüyor, tek vuruştan oluşuyor ve tepe seviyesi -3,4 dBFS. Atak çok hızlı (4,0 ms), sönüm 342 ms. Ölçülen perde 2195 Hz ile 210 Hz arasında iniyor. Tını orta parlaklıkta, spektral merkez 1973 Hz."
   }
 }
 ```
 
-## 7. Analiz (planlanan)
+## 7. Analiz
 
 Geri bildirim önce sayısaldır, spektrogram ektir (ADR-008). Hesaplanamayan ölçüm `null` döner; uydurma bir değer verilmez.
 
@@ -310,13 +300,13 @@ Geri bildirim önce sayısaldır, spektrogram ektir (ADR-008). Hesaplanamayan ö
 | `integrated_lufs` | ITU-R BS.1770 kapılı ses yüksekliği. 0,4 saniyeden kısa seslerde `null` |
 | `momentary_max_lufs` | En yüksek 400 ms'lik değer. Kısa sesler sessizlikle 400 ms'ye tamamlanır |
 | `attack_ms` | Genlik zarfının, tepesinin %10'unu ilk geçtiği andan %90'ını ilk geçtiği ana kadar geçen süre. Zarf: 1 ms pencereli kayan RMS |
-| `decay_ms` | Aynı zarfın ilk tepe anından, bir daha çıkmamak üzere 40 dB aşağı indiği ana kadar geçen süre. Sesin bitişi de iniş sayılır; sabit genlikli bir ton yaklaşık kendi süresini verir. Yalnızca tamamen sessiz seste `null` |
-| `f0_hz` | Perdeli karelerin medyan temel frekansı. YIN benzeri bir yöntem, 50 – 5000 Hz, başlangıç eşiği 0,15. Karelerin yarısından azı perdeliyse `null` |
+| `decay_ms` | Aynı zarfın tepesinin %98'ine ilk ulaştığı andan, bir daha çıkmamak üzere 40 dB aşağı indiği ana kadar geçen süre. Sesin bitişi de iniş sayılır; sabit genlikli bir ton yaklaşık kendi süresini verir. Yalnızca tamamen sessiz seste `null` |
+| `f0_hz` | Perdeli karelerin medyan temel frekansı. YIN benzeri bir yöntem, 50 – 5000 Hz, eşik 0,15. Önce 1024 örneklik pencere, perde hızlı değiştiği için bulunamazsa 256 örneklik pencere denenir. Sessiz olmayan karelerin yarısından azı perdeliyse `null` |
 | `f0_track` | `[saniye, Hz]` çiftleri, en fazla 64 nokta. Perde kayması tek sayıyla görülmediği için gereklidir |
 | `partials` | Ortalama güç spektrumundaki en güçlü en fazla 10 yerel tepe. Seviye en güçlüye görelidir, −60 dB altı yazılmaz |
 | `spectral_centroid_hz` | Ortalama güç spektrumunun ağırlık merkezi |
 | `spectral_flatness` | Ortalama güç spektrumunun 20 Hz – 20 kHz arasında geometrik / aritmetik ortalama oranı. 0 tonal, 1 gürültü. Spektrum önce kareler üzerinden ortalanır; tek karede beyaz gürültü bile yaklaşık 0,56 verir |
-| `onsets_s` | Vuruş zamanları. Logaritmik spektral akının, 100 ms'lik yerel medyanı belirgin aşan tepeleri; en az 50 ms arayla. Ses −60 dBFS üstünde başlıyorsa ilk vuruş 0'dır. Eşik Faz 1'de sentetik vuruşlarla ayarlanır |
+| `onsets_s` | Vuruş zamanları. Logaritmik spektral akının, 100 ms'lik yerel medyanı en az 3 dB aşan tepeleri; en az 50 ms arayla. Ses −60 dBFS üstünde başlıyorsa ilk vuruş 0'dır. |
 | `silence_ratio` | RMS değeri −60 dBFS altındaki 10 ms'lik karelerin oranı |
 | `clipped_samples` | Mutlak değeri 0,999 ve üstünde, en az üç ardışık örnekten oluşan kümelerdeki örnek sayısı |
 | `non_finite_samples` | Analize verilen sesteki NaN/Inf sayısı. Ölçümden önce 0 sayılır |
@@ -325,13 +315,13 @@ Geri bildirim önce sayısaldır, spektrogram ektir (ADR-008). Hesaplanamayan ö
 
 `render` altındaki değerler çıkış aşamasından **önceki** durumu, `analysis` altındakiler kullanıcının duyacağı sesi anlatır. Kırpılmaya aday bir ses `analysis` içinde temiz görünür ama `pre_limit_peak_dbfs` değerinden anlaşılır.
 
-**Başlangıç ayarları:** Hann pencereli 2048 örneklik STFT, 512 örnek adım. Daha kısa sesler sıfırla tamamlanır. Ortalama güç spektrumu bu karelerin ortalamasıdır. Spektrogram 1024×512 PNG, logaritmik 20 Hz – 20 kHz ekseni, 0 ile −90 dB arası renk ölçeği, eksen etiketleri.
+**Ayarlar:** Hann pencereli 2048 örneklik STFT, 512 örnek adım. Daha kısa sesler sıfırla tamamlanır. Ortalama güç spektrumu bu karelerin ortalamasıdır. Spektrogram 1024×512 PNG, logaritmik 20 Hz – 20 kHz ekseni, 0 ile −90 dB arası renk ölçeği, eksen etiketleri.
 
-**Doğruluk hedefi (Faz 1 testleri):** Bilinen sentetik sinyallerle denenir. 440 Hz sinüste `f0_hz` hatası en fazla 1 Hz, bilinen seviyeli sinüste `peak_dbfs` hatası en fazla 0,1 dB, 1 saniyelik beyaz gürültüde `f0_hz` `null` ve `spectral_flatness` 0,9'un üstünde, 5 ms'lik doğrusal atakta `attack_ms` 3 – 5 arasında olmalıdır.
+**Doğruluk:** Bilinen sentetik sinyallerle denenir. 440 Hz sinüste `f0_hz` hatası en fazla 1 Hz, bilinen seviyeli sinüste `peak_dbfs` hatası en fazla 0,1 dB, 1 saniyelik beyaz gürültüde `f0_hz` `null` ve `spectral_flatness` 0,9'un üstünde, 5 ms'lik doğrusal atakta `attack_ms` 3 – 5 arasında olmalıdır.
 
 Ölçümler sesin gerçekçi veya güzel olduğunu kanıtlamaz. Bunu yalnızca dinleme gösterir.
 
-## 8. Güvenlik modeli (planlanan)
+## 8. Güvenlik modeli
 
 **Tehdit:** Çalıştırılan JS bir yapay zekâdan gelir ve güvenilmez sayılır. Betik; dosya okumaya, sistemi kilitlemeye, belleği tüketmeye veya çıktı klasörünün dışına yazmaya çalışabilir.
 
@@ -341,14 +331,14 @@ Hepsi ayarlanabilir; komut satırı seçenekleri Bölüm 11'dedir. Ayarlar yaln�
 
 | Sınır | Değer | Not |
 | --- | --- | --- |
-| Betik süresi | 2 saniye | Yalnızca JS çalışması. Kesme mekanizması için aşağıya bakın |
+| Betik süresi | 2 saniye | Yalnızca JS çalışması. 0,5 saniye sonra işçi süreç öldürülür |
 | Betik belleği | 64 MB | |
 | Ses süresi | 120 saniye | |
-| Düğüm sayısı | 10.000 | Oluşturulurken ve çoğaltma sonrasında. Zarflar da sayılır |
-| Render süresi | 60 saniye | Bu belgede eklendi, aşağıya bakın |
-| Render belleği | 512 MB | Bu belgede eklendi, aşağıya bakın |
+| Düğüm sayısı | 10.000 | Oluşturulurken ve çoğaltma sonrasında. Zarflar da sayılır. `layer` ve `scene` öğelerinin toplamı ayrıca bu sayının 10 katıyla sınırlıdır |
+| Render süresi | 60 saniye | Aşağıya bakın. 2 saniye sonra işçi süreç öldürülür |
+| Render belleği | 512 MB | Aşağıya bakın |
 | JS yığını | 256 KB | rquickjs varsayılanı, açıkça ayarlanır |
-| Kaynak kod boyutu | 256 KB | Bu belgede eklendi |
+| Kaynak kod boyutu | 256 KB | |
 
 Render süresi sınırı gereklidir: 10.000 düğüm ve 120 saniyelik ses sınırların içindedir ama 57,6 milyar düğüm-örnek hesabı demektir ve betik süresi sınırı bunu durdurmaz. Süre aşımı hata döndürür, yarım ses döndürmez.
 
@@ -370,7 +360,15 @@ Render belleği sınırı da gereklidir: 10.000 adet 2 saniyelik `echo` yaklaş�
 
 `Float64Array` sıralama döngüsü de 40 saniyede durmadı. `TypedArrays` yerleşiği eklenmediği için bu yol kapalıdır.
 
-Bir iş parçacığı dışarıdan güvenle öldürülemez, bir süreç öldürülebilir. **Önerilen çözüm:** İşlem hattının tamamı (betik ve render), `clockworkdsp` programının kendisini argüman listesiyle başlattığı bir işçi süreçte çalışır ve süre dolunca sonlandırılır. Bu, bellek tükenmesi ve yığın taşmasının sunucuyu düşürmesini de önler. rquickjs yine programa gömülüdür, ADR-002 değişmez. Öneri [PLAN.md](PLAN.md) içinde açık karardır. Uygulanırsa: işçinin stdin ve stdout'u ana süreçten miras alınmaz (yoksa MCP protokolü bozulur), betikten render'a geçiş ana sürece bildirilir (yoksa iki süre hatası ayırt edilemez), analiz ana süreçte kalır. Hangi yol seçilirse seçilsin, tablodaki betikler en geç 3 saniyede `script_timeout` döndürmelidir.
+Bir iş parçacığı dışarıdan güvenle öldürülemez, bir süreç öldürülebilir. Bu yüzden betik ve render bir **işçi süreçte** çalışır (ADR-009):
+
+- `clockworkdsp`, kendisini gizli `worker` komutuyla ve argüman listesiyle başlatır. Ortam değişkenleri aktarılmaz.
+- İşçinin stdin ve stdout'u ana süreçle arasındaki özel borulardır; MCP bağlantısını görmez.
+- İşçi, betiğin ve render'ın başladığını bildirir. Ana süreç her aşama için ayrı süre tutar ve aşımda işçiyi öldürür.
+- Ana süreç ölürse işçi kapanan stdin'den bunu anlar ve çıkar.
+- Analiz ana süreçte yapılır.
+
+Tablodaki betiklerin hepsi testte 3 saniyeden kısa sürede `script_timeout` döndürür.
 
 ### Betik ortamı
 
@@ -380,7 +378,7 @@ Bir iş parçacığı dışarıdan güvenle öldürülemez, bir süreç öldür�
 - **`set_memory_limit`, `rust-alloc` veya `allocator` özelliği açıkken etkisizdir.** Bu özellikler açılmaz. Sınırın gerçekten çalıştığı, belleği dolduran bir betikle test edilir; bir bağımlılık özelliği dolaylı olarak açarsa test bunu yakalar.
 - Süre kesmesi yakalanamaz bir istisna üretir; `try/catch` ile sonsuz döngü sürdürülemez. Üst düzey `await` hiç çözülmezse beklenmez, `script_error` döner.
 - Her render yeni bir `Runtime` ile başlar. Betikler arasında durum taşınmaz.
-- Betik ve render, MCP olay döngüsünü bekletmez.
+- Betik ve render, MCP olay döngüsünü bekletmez. Aynı anda en fazla 4 araç çağrısı çalışır, diğerleri sıra bekler.
 
 **Çoğaltma bombası:** `a = layer(a, a)` satırını 40 kez yineleyen küçük bir betik bir trilyondan fazla düğüme açılır. Bu yüzden sınır, bellek ayrılmadan önce çoğaltma sırasında denetlenir.
 
@@ -428,7 +426,7 @@ Aynı kurallar, ilgili crate'in dosyalarına dokunulduğunda yüklenen [.claude/
 
 Model çıktısı aynı tohumla bile donanıma göre değişebilir. Bu yüzden 2. kural model içeren seslerde önbellekteki ses için geçerlidir.
 
-## 10. Hata yaklaşımı (planlanan)
+## 10. Hata yaklaşımı
 
 Hatanın okuyucusu bir yapay zekâdır. İyi hata; neyin yanlış olduğunu, kabul edilen aralığı, verilen değeri ve satırı söyler.
 
@@ -458,11 +456,12 @@ Araç hatası biçimi:
 | `render_not_found` | `render_id` bellekte yok |
 | `path_not_allowed`, `file_exists`, `invalid_audio_file` | Dosya sorunları |
 | `model_not_installed`, `model_failed`, `model_timeout` | Model sorunları (Faz 3 ve sonrası) |
+| `io_error` | Dosya okuma veya yazma hatası |
 | `internal_error` | Motor hatası. Ayrıntı stderr'e yazılır |
 
 Rust tarafında kütüphane crate'leri türlü hata döndürür, `unwrap` ve `expect` yalnızca testlerde kullanılır. Beklenmeyen bir panic araç sınırında yakalanır ve `internal_error` olur.
 
-## 11. Komut satırı ve bağımlılıklar (planlanan)
+## 11. Komut satırı ve bağımlılıklar
 
 ```text
 clockworkdsp render <dosya.js> [--seed N] [--output-dir KLASÖR] [--name AD] [--overwrite]
@@ -477,17 +476,20 @@ clockworkdsp mcp [--output-dir KLASÖR] [--input-dir KLASÖR]
 
 `render` ve `analyze`, MCP araçlarıyla aynı JSON'u stdout'a yazar. Komut satırında dosya yolunu kullanıcı kendisi verdiği için `render` ve `analyze` girdisi klasör sınırına tabi değildir; `render` çıktısı tabidir.
 
-Aday kütüphaneler. Tablodaki sürümler 2026-12-24 tarihinde crates.io üzerinden okundu; Faz 1 başında yeniden bakılmalıdır.
+Kullanılan başlıca kütüphaneler. Kesin sürümler `Cargo.lock` dosyasındadır.
 
-| İhtiyaç | Aday | Durum |
+| İhtiyaç | Kütüphane | Not |
 | --- | --- | --- |
-| JS ortamı | `rquickjs` 0.15.0 (MIT, Rust 1.87+) | Kesin (ADR-002) |
-| MCP | `rmcp` 3.17.0 (Apache-2.0, Rust 1.88+) | Kesin. Yapısal, görsel ve ses içerikli araç sonuçları kaynak kodunda görüldü |
-| FFT, WAV, PNG, LUFS, hız dönüşümü | `realfft`, `hound`, `png`, `ebur128`, `rubato` | Aday. Sürüm, lisans ve bakım durumu Faz 1'de doğrulanacak |
+| JS ortamı | `rquickjs` 0.15 (MIT) | ADR-002 |
+| MCP | `rmcp` 3.17 (Apache-2.0) | Resmî Rust SDK |
+| FFT, WAV, PNG, LUFS | `realfft` (MIT), `hound` (Apache-2.0), `png` (MIT veya Apache-2.0), `ebur128` (MIT) | `hound` 2023'ten beri güncellenmedi. Bozuk dosyada panic olasılığına karşı çağrı yalıtılır |
+| Komut satırı | `clap` (MIT veya Apache-2.0) | |
 
-rquickjs bir C kütüphanesi derler, bu yüzden C derleyicisi gerekir. Belgesi `x86_64-pc-windows-msvc` hedefini QuickJS tarafında "experimental" sayar; Windows CI sonucu Faz 1'de erken görülmelidir.
+Hız dönüşümü (`resample`) ve rastgele sayı üreteci `engine` içinde yazılıdır; bir bağımlılık güncellemesi sesi değiştiremez.
 
-## 12. Test stratejisi (planlanan)
+rquickjs bir C kütüphanesi derler, bu yüzden C derleyicisi gerekir. Belgesi `x86_64-pc-windows-msvc` hedefini QuickJS tarafında "experimental" sayar; Windows CI sonucu henüz görülmedi.
+
+## 12. Test stratejisi
 
 | Tür | Neyi yakalar |
 | --- | --- |
@@ -496,7 +498,7 @@ rquickjs bir C kütüphanesi derler, bu yüzden C derleyicisi gerekir. Belgesi `
 | Tekrarlanabilirlik | Aynı platformda iki render'ın bayt bayt eşitliği |
 | Platformlar arası | Aynı sesin ölçümleri tolerans içinde |
 | Gerçek zaman | `process()` içinde bellek ayrılmadığı, sayaçlı bir test ayırıcısıyla |
-| Aliasing | 2093 Hz testere dişinde harmonik dışındaki en güçlü bileşen, temelden en az 50 dB aşağıda (başlangıç hedefi, ilk ölçümden sonra gözden geçirilir) |
+| Aliasing | 2093 Hz testere dişinde harmonik dışındaki en güçlü bileşen, temelden en az 50 dB aşağıda. Ölçülen: 2093 Hz'de −75,5 dB; 440 – 7001 Hz arasında bütün şekillerde en kötü −56,3 dB |
 | Güvenlik | Bölüm 8'deki süre betikleri, bellek ve yığın doldurma, 10.000 halkalı zincir, çoğaltma bombası, yol kaçışları, bozuk WAV |
 | Protokol | Gerçek stdio oturumu; stdout'ta protokol dışı bayt olmadığı |
 | Uçtan uca | `sounds/` içindeki her betiğin hatasız render edilmesi |
@@ -569,3 +571,9 @@ Hepsinin durumu: **Kabul edildi**, 2026-12-24. Bir karar değişirse eski kayıt
 - **Gerekçe:** Her istemci sesi modele iletmez, modeller yalnız spektrogramdan enstrüman tanımada zayıf.
 - **Karşıt seçenek:** Yalnızca ses veya yalnızca görsel döndürmek.
 - **Sonuç:** Ölçümlerin doğruluğu motor kadar önemlidir ve kendi testleri vardır.
+
+### ADR-009: Betik ve render ayrı bir işçi süreçte çalışır
+
+- **Gerekçe:** rquickjs'in kesme mekanizması süre sınırını garanti etmiyor; ölçülen aşım 40 saniyeyi geçti (Bölüm 8). Süreç kesin olarak öldürülebilir. Yığın taşması veya bellek tükenmesi de sunucuyu düşürmez.
+- **Reddedilen:** Aynı süreçte iş parçacığı (takılan betik durdurulamaz), yalnızca riskli yerleşikleri kaldırmak (`JSON.parse` ve metin işlemleri de yeterli).
+- **Sonuç:** Her render yeni bir süreç başlatır ve sesi borudan kopyalar. 5 saniyelik basit bir ses, süreç başlatma ve analiz dahil 0,17 saniyede üretildi (release, 20 çekirdekli geliştirme makinesi). rquickjs programa gömülü kalır, ADR-002 değişmez.

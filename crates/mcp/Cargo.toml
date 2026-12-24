@@ -1,0 +1,23 @@
+[package]
+name = "clockworkdsp-mcp"
+description = "MCP server and the render pipeline shared with the command line"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+base64.workspace = true
+clockworkdsp-analysis.workspace = true
+clockworkdsp-engine.workspace = true
+clockworkdsp-script.workspace = true
+hound.workspace = true
+rmcp.workspace = true
+schemars.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+tokio = { workspace = true, features = ["sync"] }
+
+[lints]
+workspace = true

@@ -1,0 +1,20 @@
+[package]
+name = "clockworkdsp-analysis"
+description = "Numeric measurements and spectrograms for audio data"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+clockworkdsp-engine.workspace = true
+ebur128.workspace = true
+png.workspace = true
+realfft.workspace = true
+serde.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true
+
+[lints]
+workspace = true
