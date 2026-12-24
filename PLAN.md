@@ -5,7 +5,7 @@ Tasarımın ayrıntıları [ARCHITECTURE.md](ARCHITECTURE.md), çalışma kurall
 ## Şu an neredeyiz
 
 - **Faz 0 tamamlandı.**
-- **Faz 1 uygulandı, henüz kapanmadı.** Kalan: CI'nın üç işletim sisteminde yeşil olması (ilk push'u bekliyor) ve lazer sesinin dinlenmesi.
+- **Faz 1 uygulandı, henüz kapanmadı.** Kalan: macOS CI sonucu, bağımsız inceleme ve lazer sesinin dinlenmesi.
 - Faz 2'ye geçmek için kullanıcının onayı gerekir.
 
 ## Bu plan nasıl okunur?
@@ -56,7 +56,7 @@ Tasarımın ayrıntıları [ARCHITECTURE.md](ARCHITECTURE.md), çalışma kurall
 
 **Kabul ölçütleri**
 
-- [ ] `cargo fmt --all --check`, `cargo lint` ve `cargo t` hatasız biter; CI üç işletim sisteminde yeşildir. (Linux'ta yerelde geçti, CI henüz çalışmadı.)
+- [ ] `cargo fmt --all --check`, `cargo lint` ve `cargo t` hatasız biter; CI üç işletim sisteminde yeşildir. (CI'da Ubuntu ve Windows geçti, macOS bekleniyor.)
 - [x] Claude Code, MCP üzerinden bir lazer sesi üretir, ölçümü okur, kodu değiştirir ve ölçülen değişikliği `compare_sounds` ile doğrular. Sunucu şöyle eklenebilir: `claude mcp add clockworkdsp -- <mutlak yol>/target/release/clockworkdsp mcp --output-dir <mutlak yol>/clockworkdsp-output`
 - [x] Sonsuz döngülü JS ve ARCHITECTURE.md Bölüm 8'deki süre tablosunun bütün betikleri en geç 3 saniyede `script_timeout` ile, belleği dolduran JS `script_memory` ile durur. Sonrasında aynı sunucu normal bir render yapar.
 - [x] Aynı kod ve tohumla iki render'ın WAV dosyaları bayt bayt aynıdır. Farklı tohum, gürültü içeren seste farklı dosya verir.

@@ -487,7 +487,7 @@ Kullanılan başlıca kütüphaneler. Kesin sürümler `Cargo.lock` dosyasındad
 
 Hız dönüşümü (`resample`) ve rastgele sayı üreteci `engine` içinde yazılıdır; bir bağımlılık güncellemesi sesi değiştiremez.
 
-rquickjs bir C kütüphanesi derler, bu yüzden C derleyicisi gerekir. Belgesi `x86_64-pc-windows-msvc` hedefini QuickJS tarafında "experimental" sayar; Windows CI sonucu henüz görülmedi.
+rquickjs bir C kütüphanesi derler, bu yüzden C derleyicisi gerekir. Belgesi `x86_64-pc-windows-msvc` hedefini QuickJS tarafında "experimental" sayar; Windows CI'da derleme ve testler geçti (2026-12-24).
 
 ## 12. Test stratejisi
 

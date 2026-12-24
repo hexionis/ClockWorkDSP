@@ -13,6 +13,7 @@ Kullanılan başlıklar: Eklendi, Değişti, Kullanımdan kalkacak, Kaldırıld�
 - Faz 1: ölçümler, Türkçe özet, ses karşılaştırması ve spektrogram.
 - Faz 1: beş araçlı MCP sunucusu ve `clockworkdsp` programının `render`, `analyze`, `mcp` komutları.
 - Faz 1: `sounds/laser.js`.
+- CI'da `cargo-deny` ile bilinen güvenlik açıklarına karşı bağımlılık taraması.
 - Faz 0: proje belgeleri (CLAUDE.md, PLAN.md, ARCHITECTURE.md) ve sekiz mimari karar kaydı.
 - Faz 0: `cargo lint` ve `cargo t` kısa komutları.
 - Faz 0: Claude Code izinleri, Rust biçimlendirme hook'u, kural dosyaları ve `new-block`, `sound-test`, `finish-phase` skill'leri.
